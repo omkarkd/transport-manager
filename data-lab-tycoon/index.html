@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Lab Tycoon: Story Mode</title>
+<meta name="claude:search" content="An IT infrastructure tycoon story game. Start in a garage, build a data lab with compute racks, storage and cooling, collect data with crawlers, sensors and satellite feeds, and sign data licence, AI training and hosting contracts with companies around the world. Five story chapters from garage startup to global hyperscaler, with investor and buyout choices, heatwaves, outages and data residency rules.">
+<style>
+/* VOICE: a founder's control room: calm, numeric, a little cinematic.
+   IDEA: an operations console for a growing data company.
+   PICTURE: dotted world map at night with glowing sites and pulsing contract offers.
+   COLOUR and TYPE: deep navy console, teal for your infrastructure, amber for offers, red for trouble.
+   LAYOUT: status bar on top, tabs + main view on the left, story chapter and goals on the right. */
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111a2e;--panel2:#16213a;--line:#24324f;--ink:#e7edf7;--mut:#8f9db8;--teal:#2dd4bf;--teal2:#14b8a6;--amber:#fbbf24;--red:#f87171;--green:#4ade80;--blue:#60a5fa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0 0 .4em;line-height:1.15;text-wrap:balance}
+h2{font-size:22px}h3{font-size:17px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;min-height:38px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--teal)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--teal2);border-color:var(--teal2);color:#04211d}
+button.warn{border-color:#7f1d1d;color:var(--red)}
+button.on{background:var(--ink);color:var(--bg)}
+button.sm{min-height:30px;padding:3px 9px;font-size:13px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.mut{color:var(--mut)}.small{font-size:13px}.ok{color:var(--green)}.bad{color:var(--red)}.amb{color:var(--amber)}.tl{color:var(--teal)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 14px;background:#08101d;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.02em;font-size:17px}.brand span{color:var(--teal)}
+.stat{display:flex;flex-direction:column;line-height:1.1}.stat b{font-size:15px}.stat small{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.speed{display:flex;gap:4px;margin-left:auto}
+main{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+@media (max-width:900px){main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
+.left{display:flex;flex-direction:column;min-height:0}
+nav{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border-radius:8px 8px 0 0;border-bottom:none;background:transparent}
+nav button.on{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.badge{display:inline-block;background:var(--amber);color:#1a1200;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
+.view{flex:1;overflow:auto;padding:14px;background:var(--panel)}
+aside{border-left:1px solid var(--line);overflow:auto;padding:14px;background:#0d1628}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.bar{height:8px;background:#0a1324;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--teal)}
+.goal{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.goal .ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);flex:none;margin-top:2px}
+.goal.done .ck{background:var(--green);border-color:var(--green)}
+.goal.done .gt{color:var(--mut);text-decoration:line-through}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--mut)}
+.tag.t-text{color:#93c5fd;border-color:#1e3a8a}.tag.t-sensor{color:#86efac;border-color:#14532d}.tag.t-finance{color:#fcd34d;border-color:#713f12}.tag.t-image{color:#f9a8d4;border-color:#831843}.tag.t-health{color:#c4b5fd;border-color:#4c1d95}
+#map{width:100%;height:auto;display:block;background:radial-gradient(ellipse at center,#0f1d36,#0a1220);border-radius:12px;border:1px solid var(--line)}
+.mapwrap{position:relative}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+@keyframes pulse{0%{r:1.6;opacity:.9}100%{r:5;opacity:0}}
+.pulse{animation:pulse 1.6s ease-out infinite;fill:none;stroke:var(--amber);stroke-width:.5}
+.city{cursor:pointer}
+.mail{border-left:3px solid var(--line);padding:10px 12px;margin-bottom:10px;background:var(--panel2);border-radius:0 10px 10px 0}
+.mail.unread{border-left-color:var(--amber)}
+.mail .from{font-size:12px;color:var(--mut)}
+.log div{font-size:13px;padding:3px 0;border-bottom:1px dashed #1c2942}
+#ov:not(:empty){position:fixed;inset:0;background:rgba(3,7,15,.82);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.hint{background:#0f2a2a;border:1px solid #155e57;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.chap{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--teal)}
+.title-screen h1{font-size:34px}.title-screen h1 span{color:var(--teal)}
+.locked{opacity:.55}
+</style></head>
+<body>
+<header id="hdr"></header>
+<main>
+  <section class="left">
+    <nav id="tabs"></nav>
+    <div class="view" id="view"></div>
+  </section>
+  <aside id="side"></aside>
+</main>
+<div id="ov"></div>
+<script>
+const MASK=["00000000021ef0ffffff0000f00000000034000000000", "000000030003c3ffffff8000200000000007000000000", "00000000b8afc007ffff00000000030003ffc001c8000", "0000000ec8f7f001fffa0000000004007ffffce000000", "80180001fc37fe007ffa000002000c1defffffeffd801", "00fffbfe76ddaf00fff800001ff020ec7ffffffffffff", "f07fffffffff83c1ff8000007ffebffdfffffffffffff", "31fffffffffd1f80f803e000f9ebfffffffffffffffff", "00fffffffff8034078000003e7fffffffffffffffffff", "01fd7fffffe01e003800000fe7ffffffffffffffff2f0", "007803ffffe01f4000000006e3ffffffffffffff80300", "001002fffff80fe000000182c7fffffffffffffe00e00", "000001ffffff9ff80000038247fffffffffffffe00e00", "0000007fffffdffc000006c7ffffffffffffffff40800", "0000003ffffffff8000000dfffffffffffffffff40000", "00000017ffffff460000007fffffffffffffffff00000", "0000000fffffffc10000007ffffbfffffffffffe40000", "0000000fffffffe00000007f7f97fffffffffffc00000", "0000000ffffffe00000007f19f03fffffffffff8e0000", "0000000ffffff800000003c26f7fffffffffffe000000", "0000000ffffff000000007c225fffffffffff84080000", "00000007fffff0000000018345fffffffffffe6300000", "00000003fffff000000001fe022ffffffffffc4f00000", "00000001ffffc000000003ff000ffffffffffc1800000", "00000000ffff8000000007ffef7ffffffffffe0000000", "000000003fc04000000007ffffdfdffffffffe0000000", "000000005f80400000001fffffefe7fffffffc0000000", "000000002f80000000001fffffe7f01ffffff80000000", "000000000780c00000003ffffff7ff0ffffff20000000", "000000000786100000003ffffffbfe07f8ff000000000", "0000000003cc030000003ffffff9fe01f07e800000000", "0000000000fc000000003ffffffdf801e05f020000000", "00000000000f000000007ffffffde001c01f020000000", "000000000003000000003ffffffe8001c01f830000000", "000000000001070000003fffffff3000c013008000000", "000000000000aff000001fffffffe0008012000000000", "0000000000001ff800000fffffffe0002000008000000", "0000000000001fff00000607ffffc000002c180000000", "0000000000001fff80000001ffff80000014380000000", "0000000000003fff80000001ffff0000001cfa0000000", "0000000000003fffe0000003fffe0000000c781800000", "0000000000003ffffc000001fffc00000006742b80000", "0000000000007fffff000000fffc000000020001e0000", "0000000000003fffff800000fffc00000001e001e0800", "0000000000001fffff0000007ffc000000000880d0200", "0000000000001ffffe0000007ffc00000000000000000", "0000000000000ffffe000000fffc20000000001c40000", "0000000000000ffffc000000fffc20000000007c60040", "00000000000003fffc000000fffce000000001ffe0000", "00000000000001fffc000000fff0e000000001ffe0000", "00000000000001fffc0000007ff0c00000000ffff8080", "00000000000001fff00000007ff0c00000001ffff8000", "00000000000001ffc00000007fe0c00000001ffffc000", "00000000000001ffc00000003fc0000000001ffffe000", "00000000000003ff800000003fc0000000001ffffe000", "00000000000003ff000000001f80000000000ffffe000", "00000000000003ff000000001f00000000000f07fc000", "00000000000003f8000000000000000000000803f8000", "00000000000007fc000000000000000000000000f8004", "00000000000007e000000000000000000000000000006", "00000000000007a00000000000000000000000003000c", "00000000000003c000000000000000000000000010018", "000000000000078000000000000000000000000000030", "000000000000078000000000000000000000000000000", "000000000000070000000000000000080000000000000", "0000000000000e0000000000000000000000000000000", "000000000000070000000000000000000000000000000", "000000000000010000000000000000000000000000000", "000000000000000000000000000000000000000000000", "000000000000000000000000000000000000000000000"];
+// ---------- static data ----------
+const REGIONS={NA:"North America",SA:"South America",EU:"Europe",AF:"Africa",ME:"Middle East",IN:"South Asia",EA:"East Asia",SEA:"Southeast Asia",OC:"Oceania"};
+const CITIES=[
+["sf","San Francisco","USA","NA",37.8,-122.4,1.3],["ny","New York","USA","NA",40.7,-74,1.3],["tor","Toronto","Canada","NA",43.7,-79.4,1.1],["mex","Mexico City","Mexico","NA",19.4,-99.1,.8],
+["sao","São Paulo","Brazil","SA",-23.5,-46.6,.9],["bue","Buenos Aires","Argentina","SA",-34.6,-58.4,.8],["scl","Santiago","Chile","SA",-33.4,-70.6,.85],
+["lon","London","UK","EU",51.5,-.1,1.3],["dub","Dublin","Ireland","EU",53.3,-6.3,1.1],["fra","Frankfurt","Germany","EU",50.1,8.7,1.2],["ams","Amsterdam","Netherlands","EU",52.4,4.9,1.2],["sto","Stockholm","Sweden","EU",59.3,18.1,1],["par","Paris","France","EU",48.9,2.35,1.2],
+["lag","Lagos","Nigeria","AF",6.5,3.4,.7],["nbo","Nairobi","Kenya","AF",-1.3,36.8,.65],["jnb","Johannesburg","South Africa","AF",-26.2,28,.75],["cai","Cairo","Egypt","AF",30,31.2,.7],
+["dxb","Dubai","UAE","ME",25.2,55.3,1.1],["ruh","Riyadh","Saudi Arabia","ME",24.7,46.7,1],["tlv","Tel Aviv","Israel","ME",32.1,34.8,1.1],
+["bom","Mumbai","India","IN",19.1,72.9,.75],["pnq","Pune","India","IN",18.5,73.9,.65],["blr","Bengaluru","India","IN",13,77.6,.7],["del","Delhi","India","IN",28.6,77.2,.7],
+["tyo","Tokyo","Japan","EA",35.7,139.7,1.3],["sel","Seoul","South Korea","EA",37.6,127,1.1],["sha","Shanghai","China","EA",31.2,121.5,1],
+["sin","Singapore","Singapore","SEA",1.35,103.8,1.1],["jkt","Jakarta","Indonesia","SEA",-6.2,106.8,.75],
+["syd","Sydney","Australia","OC",-33.9,151.2,1.2],["akl","Auckland","New Zealand","OC",-36.8,174.8,1.05]
+].map(([id,name,country,region,lat,lon,mult])=>({id,name,country,region,lat,lon,mult}));
+const CITY=Object.fromEntries(CITIES.map(c=>[c.id,c]));
+const SITE_TYPES={
+ garage:{name:"Garage",slots:6,rent:40,setup:0,cool:8,ch:1,desc:"Your starting space. Cheap, small, warm."},
+ warehouse:{name:"Warehouse lab",slots:20,rent:300,setup:30000,cool:20,ch:2,desc:"A proper data lab with room to grow."},
+ dc:{name:"Data centre",slots:60,rent:1500,setup:350000,cool:80,ch:3,desc:"Raised floors, redundant power, real customers."},
+ campus:{name:"Hyperscale campus",slots:160,rent:6000,setup:2500000,cool:250,ch:4,desc:"A small town of servers."}};
+const SITE_ORDER=["garage","warehouse","dc","campus"];
+const EQUIP={
+ compute:{name:"Compute rack",cost:8000,cu:10,tb:0,kw:6,cool:0,slots:1,ch:1,desc:"+10 compute units"},
+ storage:{name:"Storage array",cost:6000,cu:0,tb:100,kw:2,cool:0,slots:1,ch:1,desc:"+100 TB storage"},
+ cooling:{name:"Cooling unit",cost:5000,cu:0,tb:0,kw:1,cool:25,slots:1,ch:1,desc:"+25 kW cooling"},
+ gpu:{name:"GPU pod",cost:45000,cu:80,tb:0,kw:30,cool:0,slots:2,ch:2,desc:"+80 compute units, runs hot"}};
+const DTYPES={text:{name:"Web text",price:60,mult:1},sensor:{name:"Sensor",price:80,mult:1.1},image:{name:"Imagery",price:120,mult:1.25},finance:{name:"Financial",price:400,mult:1.5},health:{name:"Health",price:900,mult:2}};
+const COLLECTORS={
+ crawler:{name:"Web crawler",type:"text",rate:3,cost:4000,fee:0,cu:5,ch:1,desc:"Scrapes the open web for text."},
+ sensors:{name:"IoT sensor network",type:"sensor",rate:4,cost:12000,fee:40,cu:4,ch:1,desc:"Sensors on farms, roads and factories."},
+ market:{name:"Market data feed",type:"finance",rate:.8,cost:15000,fee:250,cu:2,ch:2,desc:"Tick data from stock exchanges."},
+ satellite:{name:"Satellite imagery licence",type:"image",rate:10,cost:60000,fee:600,cu:8,ch:2,desc:"Daily earth observation images."},
+ health:{name:"Clinical research partnership",type:"health",rate:.6,cost:90000,fee:500,cu:6,ch:3,desc:"Anonymised hospital research data."}};
+const POWER_PRICE=3, ENGINEER_WAGE=300, SALES_WAGE=250, EQ_PER_ENG=8;
+const PREFIX=["Nova","Quantum","Bluefin","Ironleaf","Lumen","Vertex","Orbit","Kite","Atlas","Zephyr","Cobalt","Maple","Saffron","Tidal","Polar","Sahara","Monsoon","Aurora","Juniper","Halcyon","Meridian","Basalt","Kestrel","Ember"];
+const INDUSTRY=[["Robotics",["sensor","image"]],["Bank",["finance"]],["Health",["health","text"]],["Motors",["sensor","image"]],["Retail",["text","finance"]],["Logistics",["sensor","text"]],["AI",["text","image"]],["Insurance",["finance","health"]],["Energy",["sensor"]],["Labs",["image","text"]],["Media",["text","image"]],["Telecom",["text","sensor"]],["Pharma",["health"]],["Agritech",["sensor","image"]]];
+
+// ---------- chapters ----------
+const CHAPTERS=[
+ {n:1,title:"Garage Days",intro:"A garage, some savings and a big idea.",goals:[
+  ["Install 2 compute racks",s=>[eqCount("compute"),2]],
+  ["Install a storage array",s=>[eqCount("storage"),1]],
+  ["Collect 50 TB of data",s=>[Math.floor(dataTotal()),50]],
+  ["Complete your first contract",s=>[s.completed,1]]]},
+ {n:2,title:"The Data Lab",intro:"Customers are calling. Time to look like a real company.",goals:[
+  ["Run a Warehouse lab or bigger",s=>[s.sites.some(x=>SITE_ORDER.indexOf(x.type)>=1)?1:0,1]],
+  ["Hold 3 kinds of data",s=>[Object.values(s.data).filter(v=>v>=1).length,3]],
+  ["Store 500 TB of data",s=>[Math.floor(dataTotal()),500]],
+  ["Complete 5 contracts in total",s=>[s.completed,5]],
+  ["Reach reputation 25",s=>[Math.floor(s.rep),25]]]},
+ {n:3,title:"Across Borders",intro:"Your first site outside home. New laws, new customers.",goals:[
+  ["Run sites in 2 regions",s=>[regionsCount(),2]],
+  ["Sign contracts with companies in 4 countries",s=>[s.countries.length,4]],
+  ["Hold $1,000,000 cash",s=>[Math.floor(s.cash),1e6]]]},
+ {n:4,title:"Going Global",intro:"Three continents, petabytes of data, and a rival that has noticed you.",goals:[
+  ["Run sites in 3 regions",s=>[regionsCount(),3]],
+  ["Store 5,000 TB (5 PB) of data",s=>[Math.floor(dataTotal()),5000]],
+  ["Reach reputation 60",s=>[Math.floor(s.rep),60]],
+  ["Complete 25 contracts in total",s=>[s.completed,25]]]},
+ {n:5,title:"Hyperscaler",intro:"The last climb: become the company everyone else builds on.",goals:[
+  ["Run sites in 5 regions",s=>[regionsCount(),5]],
+  ["Reach a company value of $50M",s=>[Math.floor(valuation()),5e7]]]}];
+
+// ---------- state ----------
+let S=null, speed=0, tab="map", timer=null, selCity=null;
+const SAVE_KEY="datalab-tycoon-v1";
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const money=v=>{const a=Math.abs(v),sg=v<0?"−":"";if(a>=1e6)return sg+"$"+(a/1e6).toFixed(a>=1e7?1:2)+"M";if(a>=1e4)return sg+"$"+(a/1e3).toFixed(1)+"k";return sg+"$"+Math.round(a).toLocaleString("en-US")};
+const tb=v=>v>=1000?(v/1000).toFixed(2)+" PB":(v<10?v.toFixed(1):Math.round(v).toLocaleString("en-US"))+" TB";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dateStr(d){const t=new Date(Date.UTC(2027,0,1)+d*864e5);return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}
+
+function newGame(company,cityId){
+ S={v:1,company,home:cityId,day:0,cash:60000,rep:5,chapter:1,engineers:1,sales:0,
+  sites:[{id:1,city:cityId,type:"garage",eq:{compute:0,storage:0,cooling:0,gpu:0},outage:0}],nextId:2,
+  collectors:{crawler:0,sensors:0,market:0,satellite:0,health:0},
+  data:{text:0,sensor:0,image:0,finance:0,health:0},
+  offers:[],active:[],completed:0,failed:0,countries:[],inbox:[],log:[],hist:[],
+  equity:100,heat:{},priceDrop:0,brokeDays:0,ended:null,storyFlags:{},sandbox:false};
+ mail("Priya Nair · your mentor","You did it. You quit.",`You walked out of Helix Cloud this morning with $60,000 in savings and a garage in ${CITY[cityId].name}. Marcus Vane laughed when you said you'd build a better data company. Let's prove him wrong.<br><br><b>Here's how to start:</b><br>1. Open the <b>Lab</b> tab and install compute racks and a storage array. The garage only cools 8 kW, so you'll need a cooling unit too.<br>2. Open the <b>Data</b> tab and buy a web crawler to start collecting data.<br>3. Open <b>Contracts</b> and sign deals with companies. Dataset licences pay once, training and hosting pay every day.<br><br>Keep an eye on cash. If you stay below zero for 30 days, it's over.`);
+ for(let i=0;i<3;i++)genOffer(true);
+ log("Founded "+company+" in "+CITY[cityId].name+".");
+ save();
+}
+function mail(from,subject,body,choices){S.inbox.unshift({id:Date.now()+Math.random(),day:S.day,from,subject,body,choices:choices||null,read:false,answered:null})}
+function log(t,cls){S.log.unshift({day:S.day,t,cls:cls||""});S.log.length=Math.min(S.log.length,60)}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const j=localStorage.getItem(SAVE_KEY);return j?JSON.parse(j):null}catch(e){return null}}
+
+// ---------- derived ----------
+function eqCount(k){return S.sites.reduce((a,s)=>a+s.eq[k],0)}
+function dataTotal(){return Object.values(S.data).reduce((a,b)=>a+b,0)}
+function regions(){return [...new Set(S.sites.map(s=>CITY[s.city].region))]}
+function regionsCount(){return regions().length}
+function slotsUsed(s){return Object.entries(s.eq).reduce((a,[k,n])=>a+n*EQUIP[k].slots,0)}
+function siteHeat(s){return Object.entries(s.eq).reduce((a,[k,n])=>a+n*EQUIP[k].kw,0)}
+function siteCool(s){const hw=S.heat[CITY[s.city].region]?.7:1;return (SITE_TYPES[s.type].cool+s.eq.cooling*EQUIP.cooling.cool)*hw}
+function siteUp(s){if(s.outage>0)return 0;const h=siteHeat(s),c=siteCool(s);return h<=c?1:Math.max(0,c/h)}
+function staffNeed(){const n=S.sites.reduce((a,s)=>a+slotsUsed(s),0);return Math.max(1,Math.ceil(n/EQ_PER_ENG))}
+function staffFactor(){return Math.min(1,S.engineers/staffNeed())}
+function cuRaw(){return S.sites.reduce((a,s)=>a+s.eq.compute*10+s.eq.gpu*80,0)}
+function cuEff(){const f=staffFactor();return S.sites.reduce((a,s)=>a+(s.eq.compute*10+s.eq.gpu*80)*siteUp(s),0)*f}
+function tbCap(){return S.sites.reduce((a,s)=>a+s.eq.storage*100,0)}
+function cuCollectors(){return Object.entries(S.collectors).reduce((a,[k,n])=>a+n*COLLECTORS[k].cu,0)}
+function cuContracts(){return S.active.reduce((a,c)=>a+(c.cu||0),0)}
+function tbHosting(){return S.active.reduce((a,c)=>a+(c.tbRes||0),0)}
+function uptime(){const r=cuRaw();return r?cuEff()/r:1}
+function dailyCosts(){
+ let rent=0,power=0;S.sites.forEach(s=>{const m=CITY[s.city].mult;rent+=SITE_TYPES[s.type].rent*m;power+=siteHeat(s)*POWER_PRICE*m});
+ const staff=Math.max(0,S.engineers-1)*ENGINEER_WAGE+S.sales*SALES_WAGE;
+ const fees=Object.entries(S.collectors).reduce((a,[k,n])=>a+n*COLLECTORS[k].fee,0);
+ return {rent,power,staff,fees,total:rent+power+staff+fees}}
+function dailyIncome(){return S.active.reduce((a,c)=>a+(c.pay||0),0)}
+function equipValue(){let v=0;S.sites.forEach(s=>{for(const k in s.eq)v+=s.eq[k]*EQUIP[k].cost;v+=SITE_TYPES[s.type].setup*.5});for(const k in S.collectors)v+=S.collectors[k]*COLLECTORS[k].cost;return v}
+function avgProfit(){const h=S.hist.slice(-30);return h.length?h.reduce((a,b)=>a+b,0)/h.length:0}
+function valuation(){return Math.max(0,S.cash+equipValue()*.6+Math.max(0,avgProfit())*365*3+dataTotal()*20)}
+function eqPrice(k){return Math.round(EQUIP[k].cost*(S.priceDrop>0?.8:1))}
+
+// ---------- offers ----------
+function genOffer(starter){
+ const ch=S.chapter, unlocked=Object.keys(COLLECTORS).filter(k=>COLLECTORS[k].ch<=ch).map(k=>COLLECTORS[k].type);
+ const city=starter?CITY[S.home]:pick(CITIES.filter(c=>ch>=3||c.region===CITY[S.home].region||Math.random()<.35));
+ const [ind,prefs]=pick(INDUSTRY);
+ let type=pick(prefs.filter(t=>unlocked.includes(t)));if(!type)type=pick(unlocked);
+ const company=pick(PREFIX)+" "+ind;
+ const scale=Math.pow(Math.max(1,cuRaw()/20),.75)*rnd(.4,1.2)*(Math.random()<.3?.5:1);
+ const kinds=["licence","licence","training"];if(ch>=2)kinds.push("hosting","training");
+ const kind=starter?(Math.random()<.67?"licence":"training"):pick(kinds);
+ const repMult=1+S.rep/120;
+ const o={id:Math.random().toString(36).slice(2,9),company,city:city.id,country:city.country,region:city.region,kind,type,expires:S.day+(starter?35:14),minRep:starter?0:Math.floor(Math.pow(Math.random(),2)*Math.min(90,ch*10+S.rep*.6))};
+ if(kind==="licence"){o.tbNeed=Math.max(5,Math.round(rnd(8,22)*scale*(ch>2?2:1)));o.lump=Math.round(o.tbNeed*DTYPES[type].price*repMult*rnd(.85,1.15));o.repGain=2}
+ if(kind==="training"){o.cu=Math.max(5,Math.round(rnd(.4,1)*scale*10/5)*5);o.days=ri(12,40);o.tbNeed=Math.round(o.cu*rnd(1,2.5));o.pay=Math.round(o.cu*20*DTYPES[type].mult*repMult*rnd(.9,1.15));o.repGain=4}
+ if(kind==="hosting"){o.cu=Math.max(5,Math.round(rnd(.4,1)*scale*10/5)*5);o.days=ri(25,60);o.tbRes=o.cu*5;o.pay=Math.round((o.cu*26+o.tbRes*1.5)*repMult*rnd(.9,1.15));o.repGain=4;delete o.type;if(ch>=3&&Math.random()<.6)o.needRegion=city.region}
+ if(ch>=3&&city.region==="EU"&&kind!=="hosting"&&Math.random()<.5)o.needRegion="EU";
+ o.bonus=o.minRep>30?1.2:1;if(o.pay)o.pay=Math.round(o.pay*o.bonus);if(o.lump)o.lump=Math.round(o.lump*o.bonus);
+ S.offers.push(o);
+}
+function canAccept(o){
+ if(S.rep<o.minRep)return "Needs reputation "+o.minRep;
+ if(o.needRegion&&!regions().includes(o.needRegion))return "Needs a site in "+REGIONS[o.needRegion];
+ if(o.tbNeed&&S.data[o.type]<o.tbNeed)return "Needs "+tb(o.tbNeed)+" of "+DTYPES[o.type].name.toLowerCase()+" data";
+ const freeCU=cuEff()-cuContracts()-cuCollectors();
+ if(o.cu&&freeCU<o.cu)return "Needs "+o.cu+" free compute (you have "+Math.max(0,Math.floor(freeCU))+")";
+ if(o.tbRes&&tbCap()-tbHosting()-dataTotal()<o.tbRes)return "Needs "+tb(o.tbRes)+" free storage";
+ return null}
+function accept(id){
+ const i=S.offers.findIndex(o=>o.id===id);if(i<0)return;const o=S.offers[i];if(canAccept(o))return;
+ S.offers.splice(i,1);
+ if(!S.countries.includes(o.country))S.countries.push(o.country);
+ if(o.kind==="licence"){S.cash+=o.lump;S.completed++;S.rep=Math.min(100,S.rep+o.repGain);log(`Licensed ${tb(o.tbNeed)} of ${DTYPES[o.type].name.toLowerCase()} data to ${o.company} for ${money(o.lump)}.`,"ok")}
+ else{S.active.push({...o,left:o.days,miss:0,earned:0});log(`Signed ${o.kind==="training"?"AI training":"hosting"} deal with ${o.company} (${o.country}).`,"ok")}
+ checkGoals();render();
+}
+
+// ---------- simulation ----------
+function tick(){
+ if(!S||S.ended)return;
+ S.day++;
+ // sites
+ S.sites.forEach(s=>{if(s.outage>0)s.outage--});
+ for(const r in S.heat){S.heat[r]--;if(S.heat[r]<=0)delete S.heat[r]}
+ if(S.priceDrop>0)S.priceDrop--;
+ const cu=cuEff(),needC=cuContracts(),needCol=cuCollectors();
+ const shortfall=needC>cu+1e-6;
+ const colFrac=needCol?Math.max(0,Math.min(1,(cu-needC)/needCol)):0;
+ // data
+ let free=Math.max(0,tbCap()-tbHosting()-dataTotal());
+ for(const k in S.collectors){const n=S.collectors[k];if(!n)continue;const c=COLLECTORS[k];const amt=Math.min(free,n*c.rate*colFrac);S.data[c.type]+=amt;free-=amt}
+ if(Object.values(S.collectors).some(n=>n)&&free<=0.01&&S.day%10===0)log("Storage is full. Collectors have paused.","bad");
+ if(needCol&&colFrac<1&&S.day%10===0)log("Not enough compute: collectors are running at "+Math.round(colFrac*100)+"%.","bad");
+ // contracts
+ let income=0;
+ S.active=S.active.filter(c=>{
+  if(shortfall){c.miss++;if(c.miss===1||c.miss%2===0)log(`Missed SLA for ${c.company}: not enough compute (${c.miss}/4 strikes).`,"bad")}
+  else{income+=c.pay;c.earned+=c.pay}
+  c.left--;
+  if(c.miss>=4){S.rep=Math.max(0,S.rep-8);S.failed++;const pen=c.pay*3;S.cash-=pen;log(`${c.company} cancelled the contract. Penalty ${money(pen)}, reputation −8.`,"bad");return false}
+  if(c.left<=0){S.completed++;S.rep=Math.min(100,S.rep+c.repGain);log(`Completed contract with ${c.company}. Earned ${money(c.earned)}.`,"ok");return false}
+  return true});
+ const cost=dailyCosts().total;
+ S.cash+=income-cost;
+ S.hist.push(income-cost);if(S.hist.length>60)S.hist.shift();
+ // offers
+ S.offers=S.offers.filter(o=>o.expires>S.day);
+ const chance=.28*(1+.3*S.sales)*(1+S.rep/100);
+ if(S.offers.length<12&&Math.random()<chance)genOffer();
+ if(S.offers.length<2)genOffer();
+ // events
+ randomEvent();
+ // bankruptcy
+ if(S.cash<0){S.brokeDays++;if(S.brokeDays===1)log("Cash is below zero. You have 30 days to recover.","bad");if(S.brokeDays>=30)endGame("bankrupt")}else S.brokeDays=0;
+ checkGoals();
+ if(S.day%5===0)save();
+ render();
+}
+function randomEvent(){
+ if(S.day<15||Math.random()>.035)return;
+ const ch=S.chapter;const r=Math.random();
+ if(r<.25){const reg=pick(regions());S.heat[reg]=ri(4,8);log(`Heatwave in ${REGIONS[reg]}. Cooling there works at 70% for a few days.`,"bad")}
+ else if(r<.45&&S.day>40){const s=pick(S.sites);s.outage=ri(1,2);log(`Power cut at your ${SITE_TYPES[s.type].name.toLowerCase()} in ${CITY[s.city].name}. It's offline for ${s.outage} day(s).`,"bad")}
+ else if(r<.62){S.priceDrop=7;log("Hardware prices dropped 20% for 7 days.","ok")}
+ else if(r<.8&&!S.inbox.some(m=>m.choices&&!m.answered&&m.kind==="breach")){const cost=Math.round(Math.max(5000,dailyCosts().total*8));mail("Security team","Someone is probing our network",`Our logs show repeated break-in attempts. We can bring in an outside security firm for ${money(cost)}, or take our chances.`,[{label:"Hire the security firm ("+money(cost)+")",fx:"breachPay",arg:cost},{label:"Take our chances",fx:"breachRisk"}]);S.inbox[0].kind="breach"}
+ else if(ch>=2&&S.engineers>1){mail("Marcus Vane · Helix Cloud","Your engineers look tired",`Helix Cloud just offered one of your engineers a job. You can match it with a one-off bonus of ${money(4000)} or let them go.`,[{label:"Pay the $4,000 bonus",fx:"poachPay"},{label:"Let them go",fx:"poachLose"}])}
+}
+const FX={
+ breachPay:(m,c)=>{S.cash-=c;log("Security firm hired. The attack was stopped.","ok")},
+ breachRisk:()=>{if(Math.random()<.5){S.rep=Math.max(0,S.rep-10);const lost=Object.keys(S.data);lost.forEach(k=>S.data[k]*=.9);log("Data breach! Lost 10% of stored data and 10 reputation.","bad")}else log("The attack fizzled out. Lucky this time.","ok")},
+ poachPay:()=>{S.cash-=4000;log("Engineer stayed after a bonus.","ok")},
+ poachLose:()=>{S.engineers=Math.max(1,S.engineers-1);log("An engineer left for Helix Cloud.","bad")},
+ investor:()=>{S.cash+=250000;S.equity-=20;log("Kestrel Ventures invested $250,000 for 20% of the company.","ok")},
+ noInvestor:()=>{log("You turned down Kestrel Ventures and kept full ownership.")},
+ sell:()=>{S.cash+=3e6*S.equity/100;endGame("sold")},
+ noSell:()=>{S.rep=Math.min(100,S.rep+5);log("You told Marcus Vane no. Your team cheered. Reputation +5.","ok")},
+ donate:()=>{const need=200;let left=need;for(const k of Object.keys(S.data).sort((a,b)=>S.data[b]-S.data[a])){const t=Math.min(left,S.data[k]);S.data[k]-=t;left-=t}S.rep=Math.min(100,S.rep+10);log("Donated 200 TB to the Global Climate Data Commons. Reputation +10.","ok")},
+ noDonate:()=>log("You kept your data for paying customers."),
+};
+function answer(mid,ci){const m=S.inbox.find(x=>x.id==mid);if(!m||m.answered!=null)return;const c=m.choices[ci];m.answered=ci;m.read=true;FX[c.fx](m,c.arg);checkGoals();render();save()}
+
+function goalStatus(ch){return CHAPTERS[ch-1].goals.map(([t,f])=>{const [cur,tar]=f(S);return {t,cur,tar,done:cur>=tar}})}
+function checkGoals(){
+ if(!S||S.ended||S.sandbox)return;
+ const g=goalStatus(S.chapter);if(!g.every(x=>x.done))return;
+ const done=S.chapter;
+ if(done===5){endGame("won");return}
+ S.chapter++;
+ const C=CHAPTERS[S.chapter-1];
+ log(`Chapter ${done} complete. Chapter ${S.chapter}: ${C.title}.`,"ok");
+ if(S.chapter===2){mail("Priya Nair · your mentor","Chapter 2: The Data Lab","Your first customers are happy and word is spreading. The garage won't hold you much longer.<br><br><b>New:</b> Warehouse labs (upgrade your garage or open one elsewhere), GPU pods, market data and satellite feeds, hosting contracts, and sales staff who bring in more offers.<br><br>Watch your engineers: each one can look after 8 slots of equipment. Too few and your uptime drops.");
+  mail("Elena Ruiz · Kestrel Ventures","Can we invest?","We've been watching you. We'd like to invest <b>$250,000 for 20%</b> of your company. It would let you grow faster, but you'd own less of what you build.",[{label:"Take the $250,000",fx:"investor"},{label:"No thanks, stay independent",fx:"noInvestor"}])}
+ if(S.chapter===3){mail("Priya Nair · your mentor","Chapter 3: Across Borders","Companies abroad want to work with you, but many need their data kept close to home. European companies often require an EU site, and some hosting deals need a site in the customer's region.<br><br><b>New:</b> Data centres and clinical research data, the most valuable data there is. Open a site in a new region from the <b>World</b> map.");
+  mail("Marcus Vane · Helix Cloud","An offer you should take","Let's be adults about this. Helix Cloud will buy your company for <b>$3,000,000</b>. You get a nice payout, I get your customers, and you never have to worry about a heatwave again.",[{label:"Sell to Helix Cloud (ends the story)",fx:"sell"},{label:"Decline and keep building",fx:"noSell"}])}
+ if(S.chapter===4){mail("Priya Nair · your mentor","Chapter 4: Going Global","You're on three continents' radar now. <b>New:</b> Hyperscale campuses with 160 slots.<br><br>Helix Cloud is losing customers to you and Marcus is furious. Expect him to play rough.");
+  if(dataTotal()>=200)mail("UN Environment Office","Will you share data for climate research?","The Global Climate Data Commons is asking leading data labs to donate <b>200 TB</b> of data. It earns you nothing but goodwill.",[{label:"Donate 200 TB (+10 reputation)",fx:"donate"},{label:"Politely decline",fx:"noDonate"}])}
+ if(S.chapter===5)mail("Priya Nair · your mentor","Chapter 5: Hyperscaler","This is the last climb. Get to five regions and a $50M company value, and nobody will ever call you 'the garage kid' again.");
+ save();
+}
+function endGame(kind){S.ended=kind;save();speed=0;render()}
+
+// ---------- actions ----------
+function buyEq(sid,k){const s=S.sites.find(x=>x.id===sid),e=EQUIP[k],p=eqPrice(k);if(S.cash<p||slotsUsed(s)+e.slots>SITE_TYPES[s.type].slots||e.ch>S.chapter)return;S.cash-=p;s.eq[k]++;checkGoals();render()}
+function sellEq(sid,k){const s=S.sites.find(x=>x.id===sid);if(!s.eq[k])return;s.eq[k]--;S.cash+=Math.round(EQUIP[k].cost*.5);render()}
+function upgradeSite(sid){const s=S.sites.find(x=>x.id===sid);const nt=SITE_ORDER[SITE_ORDER.indexOf(s.type)+1];if(!nt)return;const T=SITE_TYPES[nt],cost=Math.round(T.setup*CITY[s.city].mult);if(T.ch>S.chapter||S.cash<cost)return;S.cash-=cost;s.type=nt;log(`Moved into a ${T.name.toLowerCase()} in ${CITY[s.city].name}.`,"ok");checkGoals();render()}
+function openSite(cid,type){const T=SITE_TYPES[type],cost=Math.round(T.setup*CITY[cid].mult);if(T.ch>S.chapter||S.cash<cost||S.chapter<2)return;S.cash-=cost;S.sites.push({id:S.nextId++,city:cid,type,eq:{compute:0,storage:0,cooling:0,gpu:0},outage:0});log(`Opened a ${T.name.toLowerCase()} in ${CITY[cid].name}.`,"ok");selCity=null;checkGoals();render()}
+function buyCol(k){const c=COLLECTORS[k];if(S.cash<c.cost||c.ch>S.chapter)return;S.cash-=c.cost;S.collectors[k]++;render()}
+function sellCol(k){if(!S.collectors[k])return;S.collectors[k]--;S.cash+=Math.round(COLLECTORS[k].cost*.5);render()}
+function purge(t){S.data[t]=0;log("Deleted all "+DTYPES[t].name.toLowerCase()+" data.");render()}
+function hire(kind,d){if(kind==="eng")S.engineers=Math.max(1,S.engineers+d);else{if(S.chapter<2&&d>0)return;S.sales=Math.max(0,S.sales+d)}render()}
+function setSpeed(v){speed=v;clearInterval(timer);if(v)timer=setInterval(tick,1000/v);renderHeader()}
+
+// ---------- hints ----------
+function hint(){
+ if(!S)return"";const s0=S.sites[0];
+ if(eqCount("compute")===0)return"Open the <b>Lab</b> tab and install a compute rack.";
+ if(eqCount("storage")===0)return"Install a storage array in the <b>Lab</b> so you have somewhere to keep data.";
+ if(S.sites.some(s=>siteUp(s)<1&&!s.outage))return"A site is overheating. Add a cooling unit in the <b>Lab</b>.";
+ if(staffFactor()<1)return"You need more engineers. Hire them in the <b>Lab</b> tab.";
+ if(cuCollectors()===0)return"Buy a web crawler in the <b>Data</b> tab to start collecting data.";
+ if(speed===0)return"Press ▶ in the top bar to let time run.";
+ if(tbCap()-tbHosting()-dataTotal()<5)return"Storage is full. Add storage arrays or delete data you don't need.";
+ if(S.offers.some(o=>!canAccept(o)))return"There's an offer you can sign right now in <b>Contracts</b>.";
+ if(S.cash<0)return"You're out of cash. Sell equipment or sign contracts quickly.";
+ return"";}
+
+// ---------- render ----------
+function renderHeader(){
+ const h=document.getElementById("hdr");
+ if(!S){h.innerHTML='<div class="brand">DATA LAB <span>TYCOON</span></div>';return}
+ const c=dailyCosts(),inc=dailyIncome(),up=uptime();
+ const cuUsed=cuContracts()+cuCollectors();
+ h.innerHTML=`<div class="brand">DATA LAB <span>TYCOON</span></div>
+ <div class="stat"><small>${esc(S.company)}</small><b class="num">${dateStr(S.day)}</b></div>
+ <div class="stat"><small>Cash</small><b class="num ${S.cash<0?"bad":""}">${money(S.cash)}</b></div>
+ <div class="stat"><small>Per day</small><b class="num ${inc-c.total<0?"bad":"ok"}">${inc-c.total>=0?"+":""}${money(inc-c.total)}</b></div>
+ <div class="stat"><small>Reputation</small><b class="num">${Math.floor(S.rep)}/100</b></div>
+ <div class="stat"><small>Compute used</small><b class="num ${cuUsed>cuEff()+1e-6?"bad":""}">${Math.round(cuUsed)}/${Math.floor(cuEff())} CU</b></div>
+ <div class="stat"><small>Storage</small><b class="num">${tb(dataTotal()+tbHosting())}/${tb(tbCap())}</b></div>
+ <div class="stat"><small>Uptime</small><b class="num ${up<.99?"bad":"ok"}">${(up*100).toFixed(1)}%</b></div>
+ <div class="speed" role="group" aria-label="Game speed">
+  <button class="sm ${speed===0?"on":""}" onclick="setSpeed(0)" aria-label="Pause">❚❚</button>
+  <button class="sm ${speed===1?"on":""}" onclick="setSpeed(1)" aria-label="Play">▶</button>
+  <button class="sm ${speed===3?"on":""}" onclick="setSpeed(3)" aria-label="Fast">▶▶</button>
+  <button class="sm ${speed===10?"on":""}" onclick="setSpeed(10)" aria-label="Fastest">▶▶▶</button>
+  <button class="sm" onclick="if(!S.ended)tick()" title="Advance one day">+1 day</button>
+ </div>`}
+function renderTabs(){
+ const unread=S?S.inbox.filter(m=>!m.read||(m.choices&&m.answered==null)).length:0;
+ const tabs=[["map","World"],["lab","Lab"],["data","Data"],["contracts","Contracts"],["inbox","Inbox"],["finance","Finance"]];
+ document.getElementById("tabs").innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';render()">${l}${k==="contracts"&&S.offers.filter(o=>!canAccept(o)).length?`<span class="badge">${S.offers.filter(o=>!canAccept(o)).length}</span>`:""}${k==="inbox"&&unread?`<span class="badge">${unread}</span>`:""}</button>`).join("")}
+let MAPDOTS="";
+function buildDots(){let out="";MASK.forEach((row,ri)=>{const bits=row.split("").map(h=>parseInt(h,16).toString(2).padStart(4,"0")).join("");for(let ci=0;ci<180;ci++)if(bits[ci]==="1")out+=`<circle cx="${ci*2+1}" cy="${ri*2+1}" r=".55"/>`});MAPDOTS=out}
+const proj=(lat,lon)=>[lon+180,80-lat];
+function viewMap(){
+ const offerCities=new Set(S.offers.map(o=>o.city)),siteCities=new Set(S.sites.map(s=>s.city));
+ let svg=`<svg id="map" viewBox="0 0 360 142" role="img" aria-label="World map with your sites and offers"><g fill="#2a3b5c">${MAPDOTS}</g>`;
+ // links home->sites
+ const h=proj(CITY[S.home].lat,CITY[S.home].lon);
+ S.sites.forEach(s=>{if(s.city!==S.home){const p=proj(CITY[s.city].lat,CITY[s.city].lon);svg+=`<path d="M${h[0]},${h[1]} Q${(h[0]+p[0])/2},${Math.min(h[1],p[1])-15} ${p[0]},${p[1]}" fill="none" stroke="#2dd4bf" stroke-width=".4" stroke-dasharray="1.5 1" opacity=".7"/>`}});
+ CITIES.forEach(c=>{const [x,y]=proj(c.lat,c.lon);const site=siteCities.has(c.id),off=offerCities.has(c.id);
+  svg+=`<g class="city" onclick="selCity='${c.id}';render()" tabindex="0" role="button" aria-label="${c.name}">`;
+  if(off)svg+=`<circle cx="${x}" cy="${y}" r="2" class="pulse"/>`;
+  svg+=`<circle cx="${x}" cy="${y}" r="${site?2.2:1.1}" fill="${site?"#2dd4bf":off?"#fbbf24":"#5b6b8c"}" stroke="${selCity===c.id?"#fff":"none"}" stroke-width=".5"/>`;
+  if(site||selCity===c.id)svg+=`<text x="${x+2.8}" y="${y+1}" font-size="3.2" fill="#e7edf7">${c.name}</text>`;
+  svg+=`<circle cx="${x}" cy="${y}" r="4" fill="transparent"/></g>`});
+ svg+="</svg>";
+ let panel="";
+ if(selCity){const c=CITY[selCity];const sites=S.sites.filter(s=>s.city===c.id);const offs=S.offers.filter(o=>o.city===c.id);
+  panel=`<div class="card"><div class="row"><h3 style="margin:0">${c.name}, ${c.country}</h3><span class="tag">${REGIONS[c.region]}</span><span class="sp"></span><button class="sm" onclick="selCity=null;render()">Close</button></div>
+  <p class="small mut" style="margin:.3em 0">Local costs ×${c.mult}. ${sites.length?"You run "+sites.map(s=>SITE_TYPES[s.type].name.toLowerCase()).join(", ")+" here.":"You have no site here."}</p>
+  ${offs.length?`<p class="small">${offs.length} open offer(s) from companies here. <a href="#" onclick="tab='contracts';render();return false" class="amb">See contracts</a></p>`:""}
+  ${S.chapter<2?`<p class="small mut">You can open sites in other cities from Chapter 2.</p>`:`<div class="row">${SITE_ORDER.slice(1).map(t=>{const T=SITE_TYPES[t],cost=Math.round(T.setup*c.mult);return `<button class="sm" ${T.ch>S.chapter||S.cash<cost?"disabled":""} onclick="openSite('${c.id}','${t}')">Open ${T.name.toLowerCase()} · ${money(cost)}${T.ch>S.chapter?" (Ch "+T.ch+")":""}</button>`}).join("")}</div>`}</div>`}
+ return `${panel}<div class="mapwrap">${svg}</div><div class="legend"><span><i class="dot" style="background:#2dd4bf"></i>Your sites</span><span><i class="dot" style="background:#fbbf24"></i>Companies with offers</span><span><i class="dot" style="background:#5b6b8c"></i>Other cities (click to open a site)</span></div>
+ <div class="card" style="margin-top:12px"><h3>Your footprint</h3><p class="small" style="margin:0">${S.sites.length} site(s) in ${regionsCount()} region(s): ${regions().map(r=>REGIONS[r]).join(", ")}. Customers in ${S.countries.length} countries.</p></div>`}
+function viewLab(){
+ const need=staffNeed();
+ let h=`<div class="card"><h3>Team</h3><div class="row"><span>Engineers: <b class="num">${S.engineers}</b> <span class="small mut">(you count as one, unpaid; each extra costs ${money(ENGINEER_WAGE)}/day; one per ${EQ_PER_ENG} slots of equipment, you need ${need})</span></span><span class="sp"></span><button class="sm" onclick="hire('eng',-1)" ${S.engineers<=1?"disabled":""}>−</button><button class="sm" onclick="hire('eng',1)">Hire</button></div>
+ <div class="row" style="margin-top:6px"><span class="${S.chapter<2?"locked":""}">Sales staff: <b class="num">${S.sales}</b> <span class="small mut">(${money(SALES_WAGE)}/day each, bring in more offers${S.chapter<2?", from Chapter 2":""})</span></span><span class="sp"></span><button class="sm" onclick="hire('sales',-1)" ${S.sales<1?"disabled":""}>−</button><button class="sm" onclick="hire('sales',1)" ${S.chapter<2?"disabled":""}>Hire</button></div>
+ ${staffFactor()<1?`<p class="bad small" style="margin:.4em 0 0">Understaffed: compute runs at ${Math.round(staffFactor()*100)}%.</p>`:""}</div>`;
+ if(S.priceDrop>0)h+=`<div class="hint">Hardware sale: 20% off equipment for ${S.priceDrop} more day(s).</div>`;
+ h+=`<div class="grid">`;
+ S.sites.forEach(s=>{const T=SITE_TYPES[s.type],c=CITY[s.city],used=slotsUsed(s),heat=siteHeat(s),cool=siteCool(s),up=siteUp(s);
+  const nt=SITE_ORDER[SITE_ORDER.indexOf(s.type)+1];const NT=nt&&SITE_TYPES[nt];const ncost=NT?Math.round(NT.setup*c.mult):0;
+  h+=`<div class="card"><div class="row"><h3 style="margin:0">${T.name}</h3><span class="sp"></span><span class="tag">${c.name}</span></div>
+  <div class="kv small" style="margin:8px 0"><span class="mut">Slots</span><span class="num">${used}/${T.slots}</span><span class="mut">Heat / cooling</span><span class="num ${heat>cool?"bad":""}">${heat} / ${Math.round(cool)} kW${S.heat[c.region]?" (heatwave)":""}</span><span class="mut">Uptime</span><span class="num ${up<1?"bad":"ok"}">${s.outage?"Offline: power cut":(up*100).toFixed(0)+"%"}</span><span class="mut">Rent + power</span><span class="num">${money(T.rent*c.mult+heat*POWER_PRICE*c.mult)}/day</span></div>
+  <div class="bar"><i style="width:${Math.min(100,used/T.slots*100)}%"></i></div>
+  <table style="margin-top:8px"><tbody>${Object.keys(EQUIP).map(k=>{const e=EQUIP[k],lock=e.ch>S.chapter,p=eqPrice(k);return `<tr class="${lock?"locked":""}"><td>${e.name}<div class="small mut">${e.desc}, ${e.kw} kW${e.slots>1?", 2 slots":""}</div></td><td class="num">${s.eq[k]}</td><td style="white-space:nowrap"><button class="sm" onclick="sellEq(${s.id},'${k}')" ${!s.eq[k]?"disabled":""} aria-label="Sell ${e.name}">−</button> <button class="sm" onclick="buyEq(${s.id},'${k}')" ${lock||S.cash<p||used+e.slots>T.slots?"disabled":""}>${lock?"Ch "+e.ch:money(p)}</button></td></tr>`}).join("")}</tbody></table>
+  ${NT?`<button class="sm" style="margin-top:8px" onclick="upgradeSite(${s.id})" ${NT.ch>S.chapter||S.cash<ncost?"disabled":""}>Upgrade to ${NT.name.toLowerCase()} · ${money(ncost)}${NT.ch>S.chapter?" (Ch "+NT.ch+")":""}</button>`:""}
+  </div>`});
+ h+=`</div><p class="small mut">Selling equipment refunds 50%. Open sites in other cities from the World map (Chapter 2 onwards).</p>`;
+ return h}
+function viewData(){
+ const cap=tbCap(),used=dataTotal(),host=tbHosting();
+ let h=`<div class="card"><h3>Data stock</h3><p class="small mut" style="margin:0 0 8px">${tb(used)} stored, ${tb(host)} reserved for hosting, ${tb(Math.max(0,cap-used-host))} free.</p><table><thead><tr><th>Type</th><th>Stored</th><th>Licence value</th><th></th></tr></thead><tbody>`;
+ for(const t in DTYPES)h+=`<tr><td><span class="tag t-${t}">${DTYPES[t].name}</span></td><td class="num">${tb(S.data[t])}</td><td class="num small mut">~${money(DTYPES[t].price)}/TB</td><td><button class="sm warn" onclick="purge('${t}')" ${S.data[t]<.1?"disabled":""}>Delete</button></td></tr>`;
+ h+=`</tbody></table></div><h3>Collectors</h3><div class="grid">`;
+ for(const k in COLLECTORS){const c=COLLECTORS[k],lock=c.ch>S.chapter;
+  h+=`<div class="card ${lock?"locked":""}"><div class="row"><b>${c.name}</b><span class="sp"></span><span class="tag t-${c.type}">${DTYPES[c.type].name}</span></div><p class="small mut" style="margin:.3em 0">${c.desc}</p>
+  <div class="kv small"><span class="mut">Collects</span><span class="num">${c.rate} TB/day each</span><span class="mut">Uses</span><span class="num">${c.cu} CU${c.fee?" + "+money(c.fee)+"/day":""}</span><span class="mut">Owned</span><span class="num">${S.collectors[k]}</span></div>
+  <div class="row" style="margin-top:8px"><button class="sm" onclick="sellCol('${k}')" ${!S.collectors[k]?"disabled":""}>Sell</button><button class="sm pri" onclick="buyCol('${k}')" ${lock||S.cash<c.cost?"disabled":""}>${lock?"Unlocks in Chapter "+c.ch:"Buy · "+money(c.cost)}</button></div></div>`}
+ return h+`</div>`}
+function offerCard(o){
+ const why=canAccept(o);const c=CITY[o.city];
+ const kindName={licence:"Dataset licence",training:"AI training",hosting:"Hosting"}[o.kind];
+ let d="";
+ if(o.kind==="licence")d=`Licence ${tb(o.tbNeed)} of ${o.type?`<span class="tag t-${o.type}">${DTYPES[o.type].name}</span>`:""} data. You keep your copy.<br>Pays <b class="num">${money(o.lump)}</b> once.`;
+ if(o.kind==="training")d=`Train a model on ${tb(o.tbNeed)} of <span class="tag t-${o.type}">${DTYPES[o.type].name}</span> data using <b>${o.cu} CU</b> for ${o.days} days.<br>Pays <b class="num">${money(o.pay)}/day</b> (${money(o.pay*o.days)} total).`;
+ if(o.kind==="hosting")d=`Host their service: <b>${o.cu} CU</b> and ${tb(o.tbRes)} storage for ${o.days} days.<br>Pays <b class="num">${money(o.pay)}/day</b> (${money(o.pay*o.days)} total).`;
+ return `<div class="card"><div class="row"><b>${esc(o.company)}</b><span class="sp"></span><span class="tag">${kindName}</span></div><div class="small mut">${c.name}, ${o.country} · expires in ${o.expires-S.day} days${o.minRep?" · rep "+o.minRep+"+":""}${o.needRegion?` · <span class="amb">needs site in ${REGIONS[o.needRegion]}</span>`:""}</div><p class="small" style="margin:.5em 0">${d}</p>
+ ${why?`<div class="small bad">${why}</div>`:`<button class="pri sm" onclick="accept('${o.id}')">Sign contract</button>`}</div>`}
+function viewContracts(){
+ const offs=[...S.offers].sort((a,b)=>(!!canAccept(a))-(!!canAccept(b)));
+ let h=`<p class="small mut" style="margin-top:0">If you don't have enough compute for your active contracts, you miss your service level. Four misses and the customer walks away with a penalty.</p><h3>Active contracts (${S.active.length})</h3>`;
+ if(!S.active.length)h+=`<p class="mut small">None yet.</p>`;
+ else h+=`<table><thead><tr><th>Customer</th><th>Type</th><th>Uses</th><th>Pays</th><th>Days left</th><th>Strikes</th></tr></thead><tbody>${S.active.map(c=>`<tr><td>${esc(c.company)}<div class="small mut">${c.country}</div></td><td>${c.kind==="training"?"AI training":"Hosting"}</td><td class="num">${c.cu} CU${c.tbRes?" + "+tb(c.tbRes):""}</td><td class="num">${money(c.pay)}/day</td><td class="num">${c.left}</td><td class="num ${c.miss?"bad":""}">${c.miss}/4</td></tr>`).join("")}</tbody></table>`;
+ h+=`<h3 style="margin-top:16px">Offers (${offs.length})</h3><div class="grid">${offs.map(offerCard).join("")||'<p class="mut">No offers right now. Hire sales staff or build reputation for more.</p>'}</div>
+ <p class="small mut">Completed: ${S.completed} · Cancelled: ${S.failed}</p>`;
+ return h}
+function viewInbox(){
+ S.inbox.forEach(m=>{if(!m.choices)m.read=true});
+ return S.inbox.map(m=>`<div class="mail ${(!m.read||(m.choices&&m.answered==null))?"unread":""}"><div class="from">${esc(m.from)} · ${dateStr(m.day)}</div><b>${esc(m.subject)}</b><p style="margin:.4em 0">${m.body}</p>${m.choices?`<div class="row">${m.choices.map((c,i)=>m.answered==null?`<button class="sm ${i===0?"pri":""}" onclick="answer(${m.id},${i})">${esc(c.label)}</button>`:(m.answered===i?`<span class="tag">You chose: ${esc(c.label)}</span>`:"")).join("")}</div>`:""}</div>`).join("")}
+function viewFinance(){
+ const c=dailyCosts(),inc=dailyIncome(),h=S.hist;
+ const max=Math.max(1,...h.map(Math.abs));
+ const bars=h.map((v,i)=>`<rect x="${i*5}" y="${v>=0?50-v/max*48:50}" width="4" height="${Math.max(.5,Math.abs(v)/max*48)}" fill="${v>=0?"#2dd4bf":"#f87171"}"><title>${money(v)}</title></rect>`).join("");
+ return `<div class="grid"><div class="card"><h3>Today</h3><div class="kv"><span class="mut">Contract income</span><span class="num ok">${money(inc)}</span><span class="mut">Rent</span><span class="num">−${money(c.rent)}</span><span class="mut">Power</span><span class="num">−${money(c.power)}</span><span class="mut">Staff</span><span class="num">−${money(c.staff)}</span><span class="mut">Data feed fees</span><span class="num">−${money(c.fees)}</span><span><b>Net</b></span><span class="num ${inc-c.total<0?"bad":"ok"}"><b>${money(inc-c.total)}</b></span></div><p class="small mut">Licence payments arrive as one-off lumps and aren't shown here.</p></div>
+ <div class="card"><h3>Company value</h3><p class="num" style="font-size:26px;margin:0">${money(valuation())}</p><p class="small mut">Cash, plus 60% of what your equipment is worth, plus 3 years of your average daily profit, plus $20 per TB of data. You own ${S.equity}%.</p></div></div>
+ <div class="card"><h3>Daily profit, last ${h.length} days</h3><svg viewBox="0 0 300 100" style="width:100%;height:160px" aria-label="Daily profit chart"><line x1="0" x2="300" y1="50" y2="50" stroke="#24324f"/>${bars}</svg></div>`}
+function renderSide(){
+ const C=CHAPTERS[S.chapter-1],g=goalStatus(S.chapter);
+ const hn=hint();
+ document.getElementById("side").innerHTML=`<div class="chap">Chapter ${S.chapter} of 5${S.sandbox?" · free play":""}</div><h2>${C.title}</h2><p class="small mut" style="margin-top:0">${C.intro}</p>
+ ${hn?`<div class="hint">💡 ${hn}</div>`:""}
+ <div class="card">${g.map(x=>`<div class="goal ${x.done?"done":""}"><span class="ck"></span><div style="flex:1"><div class="gt">${x.t}</div><div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,x.cur/x.tar*100)}%"></i></div><div class="small mut num">${x.tar>=1e5?money(Math.min(x.cur,x.tar))+" / "+money(x.tar):Math.min(x.cur,x.tar).toLocaleString("en-US")+" / "+x.tar.toLocaleString("en-US")}</div></div></div>`).join("")}</div>
+ <h3>Story so far</h3><div class="log">${S.log.slice(0,25).map(l=>`<div class="${l.cls}"><span class="mut num">${dateStr(l.day)}</span> ${esc(l.t)}</div>`).join("")}</div>
+ <p style="margin-top:14px"><button class="sm" onclick="save();log('Game saved.');render()">Save</button> <button class="sm warn" onclick="if(this.dataset.c)restart();else{this.dataset.c=1;this.textContent='Click again to start over'}">New game</button></p>`}
+function render(){
+ if(!S){renderHeader();return}
+ renderHeader();renderTabs();renderSide();
+ const v=document.getElementById("view");
+ const views={map:viewMap,lab:viewLab,data:viewData,contracts:viewContracts,inbox:viewInbox,finance:viewFinance};
+ const st=v.scrollTop;v.innerHTML=(tab!=="map"&&hint()&&tab!=="inbox"?"":"")+views[tab]();v.scrollTop=st;
+ if(tab==="inbox")renderTabs();
+ renderEnd();
+}
+function renderEnd(){
+ const ov=document.getElementById("ov");
+ if(!S.ended){if(ov.dataset.k==="end")ov.innerHTML="",ov.dataset.k="";return}
+ clearInterval(timer);speed=0;
+ const t={won:["You're a hyperscaler","From a garage in "+CITY[S.home].name+" to "+S.sites.length+" sites in "+regionsCount()+" regions. Helix Cloud now rents capacity from you. Priya sends one line: \"Told you so.\""],
+  sold:["The quiet exit","You sold to Helix Cloud. Your share came to "+money(3e6*S.equity/100)+". Marcus Vane renamed your lab \"Helix Garage\". Sometimes you wonder what might have been."],
+  bankrupt:["Out of runway","Thirty days in the red and the bank pulled the plug. Every great founder has a first failure. Try again?"]}[S.ended];
+ ov.dataset.k="end";
+ ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="chap">The end</div><h2>${t[0]}</h2><p>${t[1]}</p><div class="kv"><span class="mut">Days played</span><span class="num">${S.day}</span><span class="mut">Contracts completed</span><span class="num">${S.completed}</span><span class="mut">Data stored</span><span class="num">${tb(dataTotal())}</span><span class="mut">Company value</span><span class="num">${money(valuation())}</span><span class="mut">Your share</span><span class="num">${S.equity}%</span></div>
+ <div class="row" style="margin-top:16px">${S.ended==="won"?`<button onclick="S.ended=null;S.sandbox=true;save();render()">Keep playing</button>`:""}<button class="pri" onclick="restart()">New game</button></div></div>`}
+function restart(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}S=null;setSpeed(0);document.getElementById("ov").innerHTML="";titleScreen()}
+function titleScreen(){
+ renderHeader();document.getElementById("tabs").innerHTML="";document.getElementById("side").innerHTML="";document.getElementById("view").innerHTML="";
+ const saved=load();
+ const opts=Object.entries(REGIONS).map(([r,n])=>`<optgroup label="${n}">${CITIES.filter(c=>c.region===r).map(c=>`<option value="${c.id}" ${c.id==="pnq"?"selected":""}>${c.name}, ${c.country}</option>`).join("")}</optgroup>`).join("");
+ const ov=document.getElementById("ov");ov.dataset.k="title";
+ ov.innerHTML=`<div class="modal title-screen" role="dialog" aria-modal="true"><div class="chap">Story mode</div><h1>Data Lab <span>Tycoon</span></h1>
+ <p>You've just quit your job at Helix Cloud, the biggest data company in the world. With $60,000 and a garage, you'll build your own data lab, collect data from the web, sensors and satellites, and sign deals with companies across the globe.</p>
+ <p class="small mut">Five chapters: Garage Days, The Data Lab, Across Borders, Going Global, Hyperscaler.</p>
+ ${saved&&!saved.ended?`<div class="card"><b>${esc(saved.company)}</b> · Chapter ${saved.chapter} · ${dateStr(saved.day)}<br><button class="pri" style="margin-top:8px" onclick="S=load();document.getElementById('ov').innerHTML='';tab='map';render()">Continue</button></div><h3>Or start a new story</h3>`:""}
+ <label>Company name<br><input id="cname" value="Garage Data Co." style="width:100%" maxlength="30"></label><br><br>
+ <label>Home city (where your garage is)<br><select id="ccity" style="width:100%">${opts}</select></label>
+ <p class="small mut">Cheaper cities stretch your money further. Home region also decides which local companies call first.</p>
+ <button class="pri" id="startbtn" onclick="startNew()">Start the story</button></div>`}
+function startNew(){const n=document.getElementById("cname").value.trim()||"Garage Data Co.";newGame(n,document.getElementById("ccity").value);document.getElementById("ov").innerHTML="";document.getElementById("ov").dataset.k="";tab="inbox";render()}
+document.addEventListener("keydown",e=>{if(!S||e.target.tagName==="INPUT")return;if(e.code==="Space"){e.preventDefault();setSpeed(speed?0:1)}});
+buildDots();
+const HOT=window.claude&&window.claude.hot;
+if(HOT&&HOT.snapshot)HOT.snapshot(()=>S);
+function boot(d){if(d&&d.company&&d.sites){S=d;document.getElementById("ov").innerHTML="";render()}else titleScreen()}
+if(HOT&&HOT.ready)HOT.ready(boot);else boot(null);
+</script>
+</body></html>

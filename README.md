@@ -29,3 +29,7 @@ Open `index.html` in a browser, or serve the folder:
 ```bash
 python3 -m http.server 8000
 ```
+
+## Also in this repo
+
+- [Data Lab Tycoon: Story Mode](data-lab-tycoon/) — an IT infrastructure tycoon story game.
